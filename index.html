@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マッチングの流れ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: linear-gradient(160deg, #eaf8f5 0%, #f0f9ff 50%, #edfbf4 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1400px;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #3dbf6e, #3aabda);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .2em;
+    padding: 5px 20px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: 36px;
+    font-weight: 900;
+    color: #1a3a4a;
+    letter-spacing: .04em;
+  }
+  .header h1 .accent { color: #3aabda; }
+  .header .subtitle {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #6aaabb;
+    letter-spacing: .06em;
+  }
+  .divider {
+    width: 52px;
+    height: 3px;
+    background: linear-gradient(90deg, #3aabda, #3dbf6e);
+    border-radius: 2px;
+    margin: 14px auto 0;
+  }
+
+  /* ─── Flow row ─── */
+  .flow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .step-wrap {
+    display: flex;
+    align-items: flex-start;
+    flex-shrink: 0;
+  }
+
+  /* ─── Card ─── */
+  .step {
+    width: 210px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .step-card {
+    width: 210px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 24px rgba(58,171,218,0.10);
+    padding: 24px 16px 20px;
+    position: relative;
+    border-top: 4px solid #3aabda;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .step-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 36px rgba(58,171,218,0.18);
+  }
+  .step-card.green  { border-top-color: #3dbf6e; }
+  .step-card.yellow { border-top-color: #f7a035; }
+  .step-card.pink   { border-top-color: #e05a8a; }
+
+  /* Number badge */
+  .step-num {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  }
+  .num-blue   { background: linear-gradient(135deg, #3aabda, #56cef7); }
+  .num-green  { background: linear-gradient(135deg, #3dbf6e, #5de896); }
+  .num-yellow { background: linear-gradient(135deg, #f7a035, #ffd050); }
+  .num-pink   { background: linear-gradient(135deg, #e05a8a, #f792b4); }
+
+  .step-icon {
+    text-align: center;
+    font-size: 30px;
+    margin: 12px 0 10px;
+  }
+
+  .step-title {
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #1a3a4a;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  /* Tags */
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .tag {
+    padding: 3px 11px;
+    border-radius: 100px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #ddf0f9;
+    color: #2a8ab8;
+    border: 1px solid #b0d8ee;
+  }
+
+  /* Link button */
+  a.link-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #f4fbff;
+    border: 1.5px solid #c0e4f5;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    text-decoration: none;
+    transition: background .18s, border-color .18s, box-shadow .18s;
+    cursor: pointer;
+  }
+  a.link-btn:hover {
+    background: #daf0fb;
+    border-color: #3aabda;
+    box-shadow: 0 2px 10px rgba(58,171,218,0.18);
+  }
+  .link-btn .link-icon { font-size: 15px; flex-shrink: 0; }
+  .link-btn .link-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #3aabda;
+  }
+  .link-btn .link-url {
+    font-size: 9.5px;
+    color: #8ac8de;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+
+  /* Must badge */
+  .must-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #f7501e, #ff8c42);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 6px;
+    margin: 0 3px;
+    vertical-align: middle;
+    box-shadow: 0 2px 8px rgba(247,80,30,0.28);
+    letter-spacing: 1px;
+  }
+
+  .step-desc {
+    font-size: 12px;
+    color: #4a6a78;
+    line-height: 1.75;
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  /* ─── Arrow ─── */
+  .arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    margin-top: 70px;
+    flex-shrink: 0;
+  }
+  .arrow svg {
+    width: 32px;
+    height: 18px;
+  }
+
+  /* ─── Alert ─── */
+  .alert-box {
+    margin-top: 44px;
+    background: linear-gradient(135deg, #fffbe8, #fff5f0);
+    border: 1.5px solid #f7d88a;
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .alert-icon { font-size: 26px; flex-shrink: 0; margin-top: 2px; }
+  .alert-title { font-size: 15px; font-weight: 800; color: #b85a10; margin-bottom: 6px; }
+  .alert-desc  { font-size: 13px; color: #7a5030; line-height: 1.75; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 960px) {
+    .flow { flex-direction: column; align-items: center; }
+    .step-wrap { flex-direction: column; align-items: center; }
+    .arrow { margin-top: 0; padding: 6px 0; transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">HOW IT WORKS</div>
+    <h1>マッチングの<span class="accent">流れ</span></h1>
+    <p class="subtitle">ウラカタマッチングサロン</p>
+    <div class="divider"></div>
+  </div>
+
+  <!-- Flow -->
+  <div class="flow">
+
+    <!-- STEP 1 -->
+    <div class="step-wrap">
+      <div class="step">
+        <div class="step-card">
+          <div class="step-num num-blue">1</div>
+          <div class="step-icon">🔍</div>
+          <div class="step-title">マッチング場所を<br>活用する</div>
+          <div class="tag-list">
+            <span class="tag">📋 案件募集部屋</span>
+            <span class="tag">🎉 各イベント</span>
+            <span class="tag">☕ オフ会</span>
+          </div>
+          <div class="step-desc">以下の場所でマッチング<br>相手を見つけましょう</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow">
+      <svg viewBox="0 0 32 18" fill="none">
+        <line x1="0" y1="9" x2="24" y2="9" stroke="#7acde8" stroke-width="2.5"/>
+        <path d="M20 3L28 9L20 15" stroke="#7acde8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-wrap">
+      <div class="step">
+        <div class="step-card green">
+          <div class="step-num num-green">2</div>
+          <div class="step-icon">🎬</div>
+          <div class="step-title">マッチング方法の<br>詳細を確認する</div>
+          <div class="step-desc">初めての方は動画で<br>詳細をご確認ください</div>
+          <a class="link-btn" href="https://utage-system.com/members/xT79t44Mp8kv/course/JRFm11RrAOle/lesson/eKRHWE4JRCI7" target="_blank" rel="noopener">
+            <span class="link-icon">▶️</span>
+            <div>
+              <div class="link-label">詳細動画を見る</div>
+              <div class="link-url">utage-system.com/…/eKRHWE4JRCI7</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow">
+      <svg viewBox="0 0 32 18" fill="none">
+        <line x1="0" y1="9" x2="24" y2="9" stroke="#7acde8" stroke-width="2.5"/>
+        <path d="M20 3L28 9L20 15" stroke="#7acde8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-wrap">
+      <div class="step">
+        <div class="step-card yellow">
+          <div class="step-num num-yellow">3</div>
+          <div class="step-icon">🤝</div>
+          <div class="step-title">マッチング成立！</div>
+          <div class="step-desc">
+            成立したら<span class="must-badge">必ず</span><br>
+            LINEよりご報告ください
+          </div>
+          <a class="link-btn" href="https://sub.mashimashi.jp/p/Ff9lWP5Zk0RY" target="_blank" rel="noopener" style="border-color:#fde8a8; background:#fffbf0;">
+            <span class="link-icon">💬</span>
+            <div>
+              <div class="link-label" style="color:#c07820;">報告LINEはこちら</div>
+              <div class="link-url" style="color:#c09840;">sub.mashimashi.jp/p/Ff9lWP5Zk0RY</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow">
+      <svg viewBox="0 0 32 18" fill="none">
+        <line x1="0" y1="9" x2="24" y2="9" stroke="#7acde8" stroke-width="2.5"/>
+        <path d="M20 3L28 9L20 15" stroke="#7acde8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step-wrap">
+      <div class="step">
+        <div class="step-card pink">
+          <div class="step-num num-pink">4</div>
+          <div class="step-icon">💡</div>
+          <div class="step-title">質問・要望は<br>運営LINEへ</div>
+          <div class="step-desc">お気軽にご連絡<br>ください</div>
+          <a class="link-btn" href="https://sub.mashimashi.jp/line/open/e17lPjR1QiBM?mtid=sBJfZhG3QPlb" target="_blank" rel="noopener" style="border-color:#f7c8da; background:#fff5f9;">
+            <span class="link-icon">📩</span>
+            <div>
+              <div class="link-label" style="color:#c0407a;">運営LINEはこちら</div>
+              <div class="link-url" style="color:#c070a0;">sub.mashimashi.jp/line/open/…</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /flow -->
+
+  <!-- Alert -->
+  <div class="alert-box">
+    <span class="alert-icon">⚠️</span>
+    <div>
+      <div class="alert-title">マッチング報告を忘れずに！</div>
+      <div class="alert-desc">サロン生同士でマッチングが成立した際は、必ず運営LINEへのご報告をお願いします。報告がない場合は退出していただく場合があります。あらかじめご了承ください。</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
